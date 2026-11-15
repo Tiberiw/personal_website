@@ -1,0 +1,41 @@
+---
+import { getCollection, render } from "astro:content";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import TagPill from "../../components/TagPill.astro";
+import { formatDate } from "../../scripts/format-date";
+import { readingTime } from "../../scripts/reading-time";
+
+export async function getStaticPaths() {
+    const posts = await getCollection("blog", ({ data }) => !data.draft);
+    return posts.map((post) => ({ params: { id: post.id }, props: { post } }));
+}
+
+const { post } = Astro.props;
+const { Content } = await render(post);
+
+const minutes = readingTime(post.body ?? "");
+---
+
+<BaseLayout title={`${post.data.title} · Tiberiu Amarie`}>
+    <article class="section post">
+        <div class="post-inner">
+            <a href="/blog" class="post-back">← All posts</a>
+
+            <header class="post-header">
+                <h1 class="post-title">{post.data.title}</h1>
+                <p class="blog-meta">
+                    <time datetime={post.data.pubDate.toISOString()}>{formatDate(post.data.pubDate, "long")}</time> · {minutes} min read
+                </p>
+                <div class="tag-list">
+                    {post.data.tags.map((tag) => (
+                        <TagPill tag={tag} href={`/blog?tag=${encodeURIComponent(tag)}`} />
+                    ))}
+                </div>
+            </header>
+
+            <div class="prose">
+                <Content />
+            </div>
+        </div>
+    </article>
+</BaseLayout>

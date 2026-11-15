@@ -1,0 +1,16 @@
+{
+  "title": "Confident",
+  "description": "A web app for dental clinics that reads panoramic X-rays with AI, flags likely problems and numbers each tooth, then lets the dentist check the results and download a finished PDF report.",
+  "image": "../../assets/projects/confident.png",
+  "stack": [
+    "React",
+    "TypeScript",
+    "TensorFlow.js",
+    "YOLO11",
+    "Firebase",
+    "Cloudflare Pages"
+  ],
+  "demoUrl": "https://confident-1h3.pages.dev",
+  "githubUrl": "https://github.com/Tiberiw/confident",
+  "order": 2
+}

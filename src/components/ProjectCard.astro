@@ -1,0 +1,38 @@
+---
+import type { CollectionEntry } from "astro:content";
+import { Image } from "astro:assets";
+
+interface Props {
+    project: CollectionEntry<"projects">;
+    featured?: boolean;
+}
+
+const { project, featured = false } = Astro.props;
+const { title, description, image, stack, outcome, demoUrl, githubUrl } = project.data;
+---
+
+<article class:list={["card project-card", { "project-card-featured": featured }]}>
+    <Image
+        src={image}
+        alt={`${title} screenshot`}
+        class="project-image"
+        widths={[400, 800, 1200]}
+        sizes={featured ? "(min-width: 768px) 480px, 100vw" : "(min-width: 1024px) 280px,(min-width: 640px) 50vw, 100vw"}
+    />
+    <div class="project-body">
+        <div class="project-text">
+            <h3 class="heading-sm project-title">{title}</h3>
+            <p class="text-muted project-description">{description}</p>
+            {outcome && <p class="project-outcome">{outcome}</p>}
+        </div>
+        <div class="project-footer">
+            <div class="tag-list">
+                {stack.map((tech) => <span class="tag-pill">{tech}</span>)}
+            </div>
+            <div class="project-links">
+                {demoUrl && <a href={demoUrl} class="btn btn-primary" target="_blank" rel="noopener">Live Demo</a>}
+                <a href={githubUrl} class="btn btn-secondary" target="_blank" rel="noopener">GitHub</a>
+            </div>
+        </div>
+    </div>
+</article>

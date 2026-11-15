@@ -1,0 +1,10 @@
+---
+interface Props {
+    tag: string;
+    href?: string;
+}
+
+const { tag, href } = Astro.props;
+---
+
+{href ? <a href={href} class="tag-pill">#{tag}</a> : <span class="tag-pill">#{tag}</span>}

@@ -1,0 +1,22 @@
+---
+import { getCollection } from "astro:content";
+import ProjectCard from "./ProjectCard.astro";
+
+const [featured, ...rest] = (await getCollection("projects")).sort((a, b) => a.data.order - b.data.order);
+---
+
+<section class="section section-compact">
+    <div class="section-inner">
+        <div id="projects" class="section-header section-header-compact scroll-anchor-tight">
+            <h2 class="heading-lg">Projects</h2>
+            <p class="subtitle">A few things I've built</p>
+        </div>
+
+        <div class="projects">
+            <ProjectCard project={featured} featured />
+            <div class="project-grid">
+                {rest.map((project) => <ProjectCard project={project} />)}
+            </div>
+        </div>
+    </div>
+</section>

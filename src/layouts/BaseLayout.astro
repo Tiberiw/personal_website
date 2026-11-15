@@ -1,0 +1,65 @@
+---
+import '../styles/global.css'
+import { Icon } from "astro-icon/components";
+import Head from "../components/Head.astro"
+import CalendlyButton from "../components/CalendlyButton.astro";
+import { RESUME_URL } from "../consts";
+
+interface Props {
+    title?: string;
+}
+
+const { title } = Astro.props;
+const year = new Date().getFullYear().toString();
+---
+
+<html lang="en">
+	<head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <Head title={title} />
+	</head>
+	<body>
+        <header class="site-header">
+            <nav id="site-nav" class="site-nav">
+                <h1 class="site-brand">
+                    <a href="/">Tiberiu Amarie</a>
+                </h1>
+                <button type="button" class="nav-menu-btn" popovertarget="nav-links" aria-label="Menu">
+                    <Icon name="mdi:menu" />
+                </button>
+                <ul id="nav-links" class="nav-links" popover>
+                    <li><a href="/blog">Blog</a></li>
+                    <li><a href={RESUME_URL} target="_blank" rel="noopener">Resume</a></li>
+                    <li>
+                        <CalendlyButton class="book-call">Book a Call</CalendlyButton>
+                    </li>
+                </ul>
+            </nav>
+        </header>
+
+		<main><slot/></main>
+
+        <footer class="site-footer">
+            <p>
+                © {year} Tiberiu Amarie. All rights reserved.
+            </p>
+        </footer>
+
+        <script>
+            const nav = document.getElementById('site-nav');
+            const onScroll = () => {
+                if (!nav) return;
+                nav.classList.toggle('is-scrolled', window.scrollY > 40);
+            };
+            window.addEventListener('scroll', onScroll, { passive: true });
+            onScroll();
+
+            // The open menu sits in the top layer, above the Calendly popup, so close it on any link tap.
+            const links = document.getElementById('nav-links');
+            links?.addEventListener('click', (e) => {
+                if ((e.target as Element).closest('a')) links.hidePopover?.();
+            });
+        </script>
+	</body>
+</html>

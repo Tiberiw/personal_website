@@ -1,0 +1,62 @@
+---
+interface Props {
+    class?: string;
+}
+
+const CALENDLY_URL = 'https://calendly.com/tiberiuamarie/30min?hide_gdpr_banner=1';
+const { class: className } = Astro.props;
+---
+
+<a href={CALENDLY_URL} class={className} data-calendly rel="noopener">
+    <slot>Book a Call</slot>
+</a>
+
+<script>
+    declare global {
+        interface Window {
+            Calendly?: { initPopupWidget(options: { url: string }): void };
+        }
+    }
+
+    // Load the Calendly widget only on real user intent, not on page load,
+    // so it never competes with the initial render for bandwidth.
+    let calendlyLoader: Promise<void> | null = null;
+
+    function loadCalendly(): Promise<void> {
+        if (calendlyLoader) return calendlyLoader;
+        calendlyLoader = new Promise((resolve, reject) => {
+            const css = document.createElement('link');
+            css.rel = 'stylesheet';
+            css.href = 'https://assets.calendly.com/assets/external/widget.css';
+            document.head.appendChild(css);
+
+            const js = document.createElement('script');
+            js.src = 'https://assets.calendly.com/assets/external/widget.js';
+            js.async = true;
+            js.onload = () => resolve();
+            js.onerror = () => { calendlyLoader = null; reject(); };
+            document.head.appendChild(js);
+        });
+        return calendlyLoader;
+    }
+
+    document.querySelectorAll<HTMLAnchorElement>('[data-calendly]').forEach((el) => {
+        // Preload as soon as the user shows intent (hover, keyboard focus, touch)
+        const warm = () => loadCalendly().catch(() => {});
+        el.addEventListener('pointerenter', warm, { once: true });
+        el.addEventListener('pointerdown', warm, { once: true });
+        el.addEventListener('focus', warm, { once: true });
+
+        el.addEventListener('click', async (e) => {
+            // Let modified clicks (new tab, etc.) behave like a normal link
+            if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+            e.preventDefault();
+            try {
+                await loadCalendly();
+                window.Calendly!.initPopupWidget({ url: el.href });
+            } catch {
+                window.location.href = el.href; // fallback if the script is blocked
+            }
+        });
+    });
+</script>

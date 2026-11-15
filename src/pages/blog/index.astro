@@ -1,0 +1,121 @@
+---
+import { getCollection } from "astro:content";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import TagPill from "../../components/TagPill.astro";
+import { formatDate } from "../../scripts/format-date";
+
+const posts = (await getCollection("blog", ({ data }) => !data.draft)).sort(
+    (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
+);
+
+const tags = [...new Set(posts.flatMap((post) => post.data.tags))].sort();
+---
+
+<BaseLayout title="Blog · Tiberiu Amarie">
+    <section class="section blog-section">
+        <div class="section-inner">
+            <div class="section-header">
+                <h2 class="heading-lg">Blog</h2>
+                <p class="subtitle">Notes on AI engineering and agentic systems</p>
+                <p class="blog-meta">
+                    <span id="blog-count">{posts.length}</span>/{posts.length} posts · {tags.length} tags
+                </p>
+            </div>
+
+            <div class="blog-toolbar">
+                <input
+                    type="search"
+                    id="blog-search"
+                    class="form-input"
+                    placeholder="Search by title or tag…"
+                    aria-label="Search posts by title or tag"
+                    autocomplete="off"
+                />
+                <div class="tag-filter" id="tag-filter" role="group" aria-label="Filter by tag">
+                    <button type="button" class="tag-chip is-active" data-tag="">All</button>
+                    {tags.map((tag) => (
+                        <button type="button" class="tag-chip" data-tag={tag} aria-pressed="false">
+                            #{tag}
+                        </button>
+                    ))}
+                </div>
+            </div>
+
+            <ul class="blog-grid">
+                {posts.map((post) => (
+                    <li
+                        class="blog-grid-item"
+                        data-title={post.data.title}
+                        data-tags={post.data.tags.join(" ")}
+                    >
+                        <a href={`/blog/${post.id}`} class="card blog-card">
+                            <time class="blog-date" datetime={post.data.pubDate.toISOString()}>
+                                {formatDate(post.data.pubDate, "short")}
+                            </time>
+                            <h3 class="heading-sm">{post.data.title}</h3>
+                            <p class="text-muted blog-card-description">{post.data.description}</p>
+                            <div class="tag-list">
+                                {post.data.tags.map((tag) => <TagPill tag={tag} />)}
+                            </div>
+                        </a>
+                    </li>
+                ))}
+            </ul>
+
+            <p class="blog-empty text-muted" id="blog-empty" hidden>No posts match your search.</p>
+        </div>
+    </section>
+</BaseLayout>
+
+<script>
+    import { matchesPost } from '../../scripts/blog-filter';
+
+    const search = document.getElementById('blog-search') as HTMLInputElement | null;
+    const filter = document.getElementById('tag-filter');
+    const items = Array.from(document.querySelectorAll<HTMLElement>('.blog-grid-item'));
+    const chips = filter ? Array.from(filter.querySelectorAll<HTMLButtonElement>('.tag-chip')) : [];
+    const count = document.getElementById('blog-count');
+    const empty = document.getElementById('blog-empty');
+
+    const selected = new Set<string>();
+
+    const render = () => {
+        let visible = 0;
+
+        items.forEach((item) => {
+            const post = { title: item.dataset.title ?? '', tags: (item.dataset.tags ?? '').split(' ').filter(Boolean) };
+            const show = matchesPost(post, search?.value ?? '', selected);
+            item.hidden = !show;
+            if (show) visible++;
+        });
+
+        chips.forEach((chip) => {
+            const tag = chip.dataset.tag ?? '';
+            const active = tag ? selected.has(tag) : selected.size === 0;
+            chip.classList.toggle('is-active', active);
+            if (tag) chip.setAttribute('aria-pressed', active ? 'true' : 'false');
+        });
+
+        if (count) count.textContent = String(visible);
+        if (empty) empty.hidden = visible > 0;
+    };
+
+    chips.forEach((chip) => {
+        chip.addEventListener('click', () => {
+            const tag = chip.dataset.tag ?? '';
+            if (!tag) selected.clear();
+            else if (selected.has(tag)) selected.delete(tag);
+            else selected.add(tag);
+            render();
+        });
+    });
+
+    search?.addEventListener('input', render);
+
+    // Pre-select a tag when arriving from a post, e.g. /blog?tag=llm
+    const initialTag = new URLSearchParams(window.location.search).get('tag');
+    if (initialTag && chips.some((chip) => chip.dataset.tag === initialTag)) {
+        selected.add(initialTag);
+    }
+    render();
+</script>

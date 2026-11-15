@@ -1,0 +1,17 @@
+{
+  "title": "MedSpeech",
+  "description": "A web app that lets doctors record patient consultations and get written transcripts automatically, cutting time spent on paperwork. It runs on a speech-recognition model tuned for medical language.",
+  "image": "../../assets/projects/medspeech.png",
+  "stack": [
+    "PyTorch",
+    "Whisper + LoRA",
+    "Angular",
+    "NestJS",
+    "PostgreSQL",
+    "Docker"
+  ],
+  "outcome": "Fine-tuned Whisper reaches 8.26% word error rate on medical speech, down from 8.75% for the base model.",
+  "demoUrl": "https://medspeech.pages.dev",
+  "githubUrl": "https://github.com/Tiberiw/bachelor-thesis",
+  "order": 1
+}

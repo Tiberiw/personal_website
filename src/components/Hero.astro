@@ -1,0 +1,98 @@
+---
+import { Image } from "astro:assets";
+import { Icon } from "astro-icon/components";
+import CalendlyButton from "./CalendlyButton.astro";
+import portrait from "../assets/the_one.png";
+import { EMAIL, GITHUB_URL, LINKEDIN_URL, YOUTUBE_URL } from "../consts";
+---
+
+<!-- Hero: fills the viewport -->
+<section class="hero">
+	<div class="hero-content">
+		<div class="hero-info animate-fade-in-left">
+			<div class="hero-heading-group">
+				<p class="eyebrow">AI &amp; Software Engineer</p>
+				<h2 class="heading-xl">Tiberiu Amarie</h2>
+			</div>
+			<p class="hero-description">
+				I design and build AI agents, LLM-powered features, and the software around them, from first idea to production. For teams that want to put AI to work.
+			</p>
+			<div class="hero-actions">
+				<div class="cta-group">
+					<a href="#projects" class="btn btn-secondary">View Projects</a>
+					<CalendlyButton class="btn btn-primary">Book a Call →</CalendlyButton>
+				</div>
+				<ul class="icon-list">
+					<li>
+						<a href={LINKEDIN_URL} target="_blank" rel="noopener" class="icon-link" aria-label="LinkedIn">
+							<Icon name="simple-icons:linkedin" />
+						</a>
+					</li>
+					<li>
+						<button type="button" id="email-toggle" class="icon-link icon-link-button" aria-expanded="false" aria-label="Show email address">
+							<Icon name="mdi:email" />
+						</button>
+					</li>
+					<li>
+						<a href={GITHUB_URL} target="_blank" rel="noopener" class="icon-link" aria-label="GitHub">
+							<Icon name="simple-icons:github" />
+						</a>
+					</li>
+					<li>
+						<a href={YOUTUBE_URL} target="_blank" rel="noopener" class="icon-link" aria-label="YouTube">
+							<Icon name="simple-icons:youtube" />
+						</a>
+					</li>
+				</ul>
+				<div id="email-panel" class="email-panel">
+					<div class="email-box">
+						<span class="email-address">{EMAIL}</span>
+						<button type="button" id="email-copy" class="email-copy-btn" aria-label="Copy email address">
+							<Icon name="mdi:content-copy" class="icon-copy" />
+							<Icon name="mdi:check" class="icon-check" />
+						</button>
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<div class="hero-photo-col animate-fade-in-right">
+			<Image
+				src={portrait}
+				alt="Portrait of Tiberiu Amarie"
+				class="hero-photo"
+				widths={[640, 960, 1280]}
+				sizes="(min-width: 768px) 616px, 564px"
+				loading="eager"
+				fetchpriority="high"
+			/>
+			<ul class="hero-chips" aria-label="Areas of expertise">
+				<li class="hero-chip">Agentic Systems</li>
+				<li class="hero-chip">LLM Apps</li>
+				<li class="hero-chip">Full-stack</li>
+			</ul>
+		</div>
+	</div>
+</section>
+
+<script>
+	import { createEmailReveal } from '../scripts/email-reveal';
+	import { EMAIL } from '../consts';
+
+	const openBtn = document.getElementById('email-toggle');
+	const panel = document.getElementById('email-panel');
+	const copyBtn = document.getElementById('email-copy') as HTMLButtonElement | null;
+
+	if (openBtn && panel && copyBtn) {
+		const emailReveal = createEmailReveal({
+			openBtn,
+			panel,
+			copyBtn,
+			emailAddress: EMAIL,
+			writeToClipboard: (text) => navigator.clipboard.writeText(text),
+		});
+
+		openBtn.addEventListener('click', emailReveal.open);
+		copyBtn.addEventListener('click', emailReveal.copy);
+	}
+</script>
