@@ -1,8 +1,9 @@
 import { test, type TestContext } from "node:test";
 import assert from "node:assert/strict";
-import { COPIED_DURATION_MS, PANEL_TRANSITION_MS, createEmailReveal } from "./email-reveal.ts";
+import { COPIED_DURATION_MS, PANEL_TRANSITION_MS, createEmailReveal, decodeEmail, encodeEmail } from "./email-reveal.ts";
+import { EMAIL_ENCODED } from "../consts.ts";
 
-const EMAIL = "amarietiberiu11@gmail.com";
+const EMAIL = "someone@example.com";
 
 const CLOSED_IDLE = { open: false, copied: false };
 const OPEN_IDLE = { open: true, copied: false };
@@ -41,13 +42,15 @@ function setup(t: TestContext, writeToClipboard: (text: string) => Promise<void>
 	const openBtn = fakeElement();
 	const panel = fakeElement();
 	const copyBtn = fakeElement();
+	const addressEl = { textContent: "" };
 	const writes: string[] = [];
 
 	const reveal = createEmailReveal({
 		openBtn,
 		panel,
 		copyBtn,
-		emailAddress: EMAIL,
+		addressEl,
+		encodedEmail: encodeEmail(EMAIL),
 		writeToClipboard: (text) => {
 			writes.push(text);
 			return writeToClipboard(text);
@@ -57,6 +60,7 @@ function setup(t: TestContext, writeToClipboard: (text: string) => Promise<void>
 	return {
 		reveal,
 		writes,
+		addressEl,
 		tick: (ms: number) => t.mock.timers.tick(ms),
 		state: () => ({ open: panel.classList.contains("is-open"), copied: copyBtn.disabled }),
 		aria: () => ({
@@ -65,6 +69,25 @@ function setup(t: TestContext, writeToClipboard: (text: string) => Promise<void>
 		}),
 	};
 }
+
+// The page ships only the encoded address, so harvesters scanning the source for name@domain find nothing.
+test("the site's encoded email has no @ and decodes to an email address", () => {
+	assert.doesNotMatch(EMAIL_ENCODED, /@/);
+	assert.match(decodeEmail(EMAIL_ENCODED), /^[^@\s]+@[^@\s]+\.[a-z]+$/);
+});
+
+test("decodeEmail reverses encodeEmail", () => {
+	assert.equal(decodeEmail(encodeEmail(EMAIL)), EMAIL);
+});
+
+test("the address stays out of the page until the email button is pressed", (t) => {
+	const { reveal, addressEl } = setup(t);
+	assert.equal(addressEl.textContent, "");
+
+	reveal.open();
+
+	assert.equal(addressEl.textContent, EMAIL);
+});
 
 test("the email button opens the panel, and pressing it again while open does nothing", (t) => {
 	const { reveal, tick, state, aria } = setup(t);

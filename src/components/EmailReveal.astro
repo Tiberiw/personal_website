@@ -1,10 +1,11 @@
 ---
 import { Icon } from "astro-icon/components";
-import { EMAIL } from "../consts";
+import { EMAIL_ENCODED } from "../consts";
 ---
 
-<!-- A row of icon links that starts with an email icon. The icon reveals the address and a copy button below the row. -->
-<div class="email-reveal" data-email-reveal>
+<!-- A row of icon links that starts with an email icon. The icon reveals the address and a copy button below the row.
+     The address is not in the HTML: the script decodes data-email when the icon is pressed. -->
+<div class="email-reveal" data-email-reveal data-email={EMAIL_ENCODED}>
     <ul class="icon-list">
         <li>
             <button type="button" class="icon-link icon-link-button" aria-label="Show email address" aria-expanded="false" data-email-toggle>
@@ -16,7 +17,7 @@ import { EMAIL } from "../consts";
     <div class="email-panel" data-email-panel>
         <div class="email-panel-inner">
             <div class="email-box">
-                <span class="email-address">{EMAIL}</span>
+                <span class="email-address" data-email-address></span>
                 <button type="button" class="email-copy-btn" aria-label="Copy email address" data-email-copy>
                     <Icon name="mdi:content-copy" class="icon-copy" />
                     <Icon name="mdi:check" class="icon-check" />
@@ -28,19 +29,21 @@ import { EMAIL } from "../consts";
 
 <script>
     import { createEmailReveal } from "../scripts/email-reveal";
-    import { EMAIL } from "../consts";
 
     document.querySelectorAll<HTMLElement>("[data-email-reveal]").forEach((root) => {
         const openBtn = root.querySelector<HTMLButtonElement>("[data-email-toggle]");
         const panel = root.querySelector<HTMLElement>("[data-email-panel]");
         const copyBtn = root.querySelector<HTMLButtonElement>("[data-email-copy]");
-        if (!openBtn || !panel || !copyBtn) return;
+        const addressEl = root.querySelector<HTMLElement>("[data-email-address]");
+        const encodedEmail = root.dataset.email;
+        if (!openBtn || !panel || !copyBtn || !addressEl || !encodedEmail) return;
 
         const emailReveal = createEmailReveal({
             openBtn,
             panel,
             copyBtn,
-            emailAddress: EMAIL,
+            addressEl,
+            encodedEmail,
             writeToClipboard: (text) => navigator.clipboard.writeText(text),
         });
 

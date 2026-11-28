@@ -4,15 +4,21 @@ export interface EmailRevealOptions {
 	openBtn: Pick<Element, "setAttribute">;
 	panel: { classList: ClassListLike };
 	copyBtn: Pick<HTMLButtonElement, "disabled" | "setAttribute">;
-	emailAddress: string;
+	/** Starts empty; receives the decoded address on the first open. */
+	addressEl: { textContent: string | null };
+	encodedEmail: string;
 	writeToClipboard: (text: string) => Promise<void>;
 }
+
+export const encodeEmail = (address: string) => btoa(address);
+export const decodeEmail = (encoded: string) => atob(encoded);
 
 export const COPIED_DURATION_MS = 2000;
 // Must match the .email-panel close transition in global.css.
 export const PANEL_TRANSITION_MS = 200;
 
-export function createEmailReveal({ openBtn, panel, copyBtn, emailAddress, writeToClipboard }: EmailRevealOptions) {
+export function createEmailReveal({ openBtn, panel, copyBtn, addressEl, encodedEmail, writeToClipboard }: EmailRevealOptions) {
+	const emailAddress = decodeEmail(encodedEmail);
 	let isOpen = false;
 	let isCopied = false;
 	let resetTimer: ReturnType<typeof setTimeout> | undefined;
@@ -33,6 +39,7 @@ export function createEmailReveal({ openBtn, panel, copyBtn, emailAddress, write
 		if (isOpen) return;
 		clearTimeout(resetTimer);
 		setCopied(false);
+		addressEl.textContent = emailAddress;
 		setOpen(true);
 	}
 
