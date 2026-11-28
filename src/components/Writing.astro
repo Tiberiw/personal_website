@@ -1,0 +1,26 @@
+---
+import BlogCard from "./BlogCard.astro";
+import { getPublishedPosts } from "../lib/posts";
+
+const posts = (await getPublishedPosts()).slice(0, 3);
+---
+
+<section id="writing" class="section section-compact">
+    <div class="section-inner">
+        <div class="section-header section-header-compact scroll-anchor-tight">
+            <h2 class="heading-lg">Writing</h2>
+        </div>
+
+        <ul class="blog-grid writing-grid">
+            {posts.map((post) => (
+                <li>
+                    <BlogCard post={post} />
+                </li>
+            ))}
+        </ul>
+
+        <p class="section-footer-link">
+            <a href="/blog" class="text-link">All posts →</a>
+        </p>
+    </div>
+</section>

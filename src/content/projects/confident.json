@@ -1,8 +1,9 @@
 {
-  "title": "Confident",
-  "description": "A web app for dental clinics that reads panoramic X-rays with AI, flags likely problems and numbers each tooth, then lets the dentist check the results and download a finished PDF report.",
+  "title": "ConfiDent",
+  "description": "Co-founded a student startup project building AI for dental clinics. I trained two computer vision models that run in the browser: one detects 14 pathologies and treatments (**95%** mAP@50), the other segments and numbers each tooth (**97.9%** pixel accuracy). Dentists review the findings and export a PDF report.",
   "image": "../../assets/projects/confident.png",
   "stack": [
+    "Computer Vision",
     "React",
     "TypeScript",
     "TensorFlow.js",
@@ -10,7 +11,12 @@
     "Firebase",
     "Cloudflare Pages"
   ],
+  "outcome": "Tested hands-on by 3 dentists · Won a first-round prize at",
+  "outcomeLink": {
+    "label": "Innovation Labs 2025",
+    "href": "https://start-up.ro/49-de-echipe-care-merg-mai-departe-la-innovation-labs-din-cluj-iasi-timisoara/#:~:text=2-,ConfiDent,-Start%2Dup"
+  },
   "demoUrl": "https://confident-1h3.pages.dev",
   "githubUrl": "https://github.com/Tiberiw/confident",
-  "order": 2
+  "order": 1
 }

@@ -18,11 +18,13 @@ const projects = defineCollection({
   schema: ({ image }) => z.object({
     title: z.string(),
     description: z.string(),
-    image: image(),
+    image: image().optional(),
     stack: z.array(z.string()),
     outcome: z.string().optional(),
+    outcomeLink: z.object({ label: z.string(), href: z.string() }).optional(),
     demoUrl: z.string().optional(),
-    githubUrl: z.string(),
+    githubUrl: z.string().optional(),
+    caseStudyUrl: z.string().optional(),
     order: z.number(),
   }),
 });

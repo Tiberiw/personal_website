@@ -1,0 +1,50 @@
+---
+import { Icon } from "astro-icon/components";
+import { EMAIL } from "../consts";
+---
+
+<!-- A row of icon links that starts with an email icon. The icon reveals the address and a copy button below the row. -->
+<div class="email-reveal" data-email-reveal>
+    <ul class="icon-list">
+        <li>
+            <button type="button" class="icon-link icon-link-button" aria-label="Show email address" aria-expanded="false" data-email-toggle>
+                <Icon name="mdi:email" />
+            </button>
+        </li>
+        <slot />
+    </ul>
+    <div class="email-panel" data-email-panel>
+        <div class="email-panel-inner">
+            <div class="email-box">
+                <span class="email-address">{EMAIL}</span>
+                <button type="button" class="email-copy-btn" aria-label="Copy email address" data-email-copy>
+                    <Icon name="mdi:content-copy" class="icon-copy" />
+                    <Icon name="mdi:check" class="icon-check" />
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    import { createEmailReveal } from "../scripts/email-reveal";
+    import { EMAIL } from "../consts";
+
+    document.querySelectorAll<HTMLElement>("[data-email-reveal]").forEach((root) => {
+        const openBtn = root.querySelector<HTMLButtonElement>("[data-email-toggle]");
+        const panel = root.querySelector<HTMLElement>("[data-email-panel]");
+        const copyBtn = root.querySelector<HTMLButtonElement>("[data-email-copy]");
+        if (!openBtn || !panel || !copyBtn) return;
+
+        const emailReveal = createEmailReveal({
+            openBtn,
+            panel,
+            copyBtn,
+            emailAddress: EMAIL,
+            writeToClipboard: (text) => navigator.clipboard.writeText(text),
+        });
+
+        openBtn.addEventListener("click", emailReveal.open);
+        copyBtn.addEventListener("click", emailReveal.copy);
+    });
+</script>

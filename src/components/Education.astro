@@ -1,0 +1,18 @@
+---
+import TimelineSection from "./TimelineSection.astro";
+
+const items = [
+    {
+        dates: "Sep 2025 – Jul 2027",
+        role: "MSc in Artificial Intelligence · University of Bucharest",
+        line: "Expected Jul 2027. Studying while working full-time.",
+    },
+    {
+        dates: "Sep 2022 – Jul 2025",
+        role: "BSc in Computer Science · Babeș-Bolyai University",
+        line: "Thesis: \"ASR for Medicine: Optimizing Speech Recognition for Medical Conversations\" (grade 9.63/10).",
+    },
+];
+---
+
+<TimelineSection id="education" heading="Education" items={items} />

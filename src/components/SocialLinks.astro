@@ -1,0 +1,19 @@
+---
+import { Icon } from "astro-icon/components";
+import { GITHUB_URL, LINKEDIN_URL, YOUTUBE_URL } from "../consts";
+
+const links = [
+    { href: LINKEDIN_URL, label: "LinkedIn", icon: "simple-icons:linkedin" },
+    { href: GITHUB_URL, label: "GitHub", icon: "simple-icons:github" },
+    { href: YOUTUBE_URL, label: "YouTube", icon: "simple-icons:youtube" },
+];
+---
+
+<!-- List items only, so they can sit in another .icon-list (e.g. after the email icon in EmailReveal). -->
+{links.map(({ href, label, icon }) => (
+    <li>
+        <a href={href} target="_blank" rel="noopener" class="icon-link" aria-label={label}>
+            <Icon name={icon} />
+        </a>
+    </li>
+))}

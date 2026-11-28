@@ -1,0 +1,32 @@
+---
+import InlineText from "./InlineText.astro";
+
+interface Props {
+    id: string;
+    heading: string;
+    /** `line` supports **bold** and [label](https://url). */
+    items: { dates: string; role: string; line: string }[];
+}
+
+const { id, heading, items } = Astro.props;
+---
+
+<section id={id} class="section section-compact">
+    <div class="section-inner">
+        <div class="section-header section-header-compact scroll-anchor-tight">
+            <h2 class="heading-lg">{heading}</h2>
+        </div>
+
+        <ol class="timeline">
+            {items.map(({ dates, role, line }) => (
+                <li class="timeline-item">
+                    <p class="blog-date timeline-date">{dates}</p>
+                    <div class="timeline-body">
+                        <h3 class="heading-sm">{role}</h3>
+                        <p class="text-muted timeline-line"><InlineText text={line} /></p>
+                    </div>
+                </li>
+            ))}
+        </ol>
+    </div>
+</section>

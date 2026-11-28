@@ -1,0 +1,23 @@
+---
+import TimelineSection from "./TimelineSection.astro";
+
+const items = [
+    {
+        dates: "May 2026 – now",
+        role: "AI Engineer · COERA",
+        line: "Building the AI agent for Client Pulse, which helps bank relationship managers understand their clients better and spot sales opportunities. Worked on its architecture, designed its memory and context handling (made it **3x** cheaper to run), and led its evaluation.",
+    },
+    {
+        dates: "Jul 2024 – May 2026",
+        role: "Software Engineer · COERA",
+        line: "Worked on [TreasurUp](https://treasurup.com/)'s enterprise platform for foreign exchange, shipping the features and changes its bank users requested. Started as an intern, went part-time during my final year of university, then full-time.",
+    },
+    {
+        dates: "Dec 2023 – May 2024",
+        role: "Java Trainee · Nagarro",
+        line: "Learned the fundamentals of software engineering in a structured program: core Java, Git and code reviews.",
+    },
+];
+---
+
+<TimelineSection id="experience" heading="Experience" items={items} />

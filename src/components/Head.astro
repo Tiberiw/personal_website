@@ -1,11 +1,39 @@
 ---
-import { Font } from "astro:assets";
+import { Font, getImage } from "astro:assets";
+import portrait from "../assets/the_one.png";
+import { canonicalPath, serializeJsonLd } from "../scripts/seo";
 
 interface Props {
     title?: string;
+    description?: string;
+    ogType?: "website" | "article";
+    /** Keeps the page out of search results (e.g. the 404 page). */
+    noindex?: boolean;
+    /** Structured data (schema.org) rendered as JSON-LD. */
+    jsonLd?: object;
 }
 
-const { title = "Tiberiu Amarie" } = Astro.props;
+const {
+    title = "Tiberiu Amarie · AI Engineer",
+    description = "AI engineer at COERA. I design and build AI agents and write about evals, agent memory and LLM cost.",
+    ogType = "website",
+    noindex = false,
+    jsonLd,
+} = Astro.props;
+
+// 1200x630 share image cropped from the portrait. The portrait is transparent, so flatten it on the dark hero color.
+const ogImage = await getImage({
+    src: portrait,
+    width: 1200,
+    height: 630,
+    fit: "cover",
+    format: "jpg",
+    background: "#111827",
+});
+
+// `site` in astro.config.mjs makes these absolute.
+const pageUrl = new URL(canonicalPath(Astro.url.pathname), Astro.site);
+const ogImageUrl = new URL(ogImage.src, Astro.site);
 ---
 
 <link rel="icon" href="/favicon.ico" sizes="48x48" />
@@ -13,3 +41,15 @@ const { title = "Tiberiu Amarie" } = Astro.props;
 <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 <Font cssVariable="--font-sans" preload />
 <title>{title}</title>
+<meta name="description" content={description} />
+{noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={pageUrl} />}
+{jsonLd && <script type="application/ld+json" set:html={serializeJsonLd(jsonLd)} />}
+
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+<meta property="og:type" content={ogType} />
+<meta property="og:url" content={pageUrl} />
+<meta property="og:image" content={ogImageUrl} />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta name="twitter:card" content="summary_large_image" />

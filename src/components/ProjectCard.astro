@@ -1,38 +1,64 @@
 ---
 import type { CollectionEntry } from "astro:content";
 import { Image } from "astro:assets";
+import InlineText from "./InlineText.astro";
 
 interface Props {
     project: CollectionEntry<"projects">;
-    featured?: boolean;
 }
 
-const { project, featured = false } = Astro.props;
-const { title, description, image, stack, outcome, demoUrl, githubUrl } = project.data;
+const { project } = Astro.props;
+const { title, description, image, stack, outcome, outcomeLink, caseStudyUrl, demoUrl, githubUrl } = project.data;
+
+// Only links that exist; the first one is the primary button.
+const links = [
+    { label: "Case study", href: caseStudyUrl, external: false },
+    { label: "Live Demo", href: demoUrl, external: true },
+    { label: "GitHub", href: githubUrl, external: true },
+].filter((link) => link.href);
 ---
 
-<article class:list={["card project-card", { "project-card-featured": featured }]}>
-    <Image
-        src={image}
-        alt={`${title} screenshot`}
-        class="project-image"
-        widths={[400, 800, 1200]}
-        sizes={featured ? "(min-width: 768px) 480px, 100vw" : "(min-width: 1024px) 280px,(min-width: 640px) 50vw, 100vw"}
-    />
+<article class:list={["card project-card", { "project-card-text-only": !image }]}>
+    {image && (
+        <Image
+            src={image}
+            alt={`${title} screenshot`}
+            class="project-image"
+            widths={[400, 800, 1200]}
+            sizes="(min-width: 1024px) 580px, (min-width: 768px) 55vw, 100vw"
+        />
+    )}
     <div class="project-body">
         <div class="project-text">
             <h3 class="heading-sm project-title">{title}</h3>
-            <p class="text-muted project-description">{description}</p>
-            {outcome && <p class="project-outcome">{outcome}</p>}
+            <p class="text-muted project-description">
+                <InlineText text={description} />
+            </p>
+            {(outcome || outcomeLink) && (
+                <p class="project-outcome">
+                    {outcome}
+                    {outcome && outcomeLink && " "}
+                    {outcomeLink && <a href={outcomeLink.href} target="_blank" rel="noopener">{outcomeLink.label}</a>}
+                </p>
+            )}
         </div>
         <div class="project-footer">
             <div class="tag-list">
                 {stack.map((tech) => <span class="tag-pill">{tech}</span>)}
             </div>
-            <div class="project-links">
-                {demoUrl && <a href={demoUrl} class="btn btn-primary" target="_blank" rel="noopener">Live Demo</a>}
-                <a href={githubUrl} class="btn btn-secondary" target="_blank" rel="noopener">GitHub</a>
-            </div>
+            {links.length > 0 && (
+                <div class="project-links">
+                    {links.map((link, i) => (
+                        <a
+                            href={link.href}
+                            class:list={["btn", i === 0 ? "btn-primary" : "btn-secondary"]}
+                            {...(link.external ? { target: "_blank", rel: "noopener" } : {})}
+                        >
+                            {link.label}
+                        </a>
+                    ))}
+                </div>
+            )}
         </div>
     </div>
 </article>

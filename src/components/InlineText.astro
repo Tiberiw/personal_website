@@ -1,0 +1,14 @@
+---
+import { parseInline } from "../scripts/inline-markup";
+
+interface Props {
+    /** Text with optional **bold** and [label](https://url) markup. Links open in a new tab. */
+    text: string;
+}
+
+const { text } = Astro.props;
+---
+
+{parseInline(text).map(({ text, bold, href }) =>
+    href ? <a href={href} target="_blank" rel="noopener">{text}</a> : bold ? <strong>{text}</strong> : text
+)}

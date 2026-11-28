@@ -1,22 +1,24 @@
 ---
 import { getCollection } from "astro:content";
 import ProjectCard from "./ProjectCard.astro";
+import { GITHUB_URL } from "../consts";
 
-const [featured, ...rest] = (await getCollection("projects")).sort((a, b) => a.data.order - b.data.order);
+const projects = (await getCollection("projects")).sort((a, b) => a.data.order - b.data.order);
 ---
 
 <section class="section section-compact">
     <div class="section-inner">
         <div id="projects" class="section-header section-header-compact scroll-anchor-tight">
             <h2 class="heading-lg">Projects</h2>
-            <p class="subtitle">A few things I've built</p>
+            <p class="subtitle">Things I've built outside work</p>
         </div>
 
         <div class="projects">
-            <ProjectCard project={featured} featured />
-            <div class="project-grid">
-                {rest.map((project) => <ProjectCard project={project} />)}
-            </div>
+            {projects.map((project) => <ProjectCard project={project} />)}
         </div>
+
+        <p class="section-footer-link">
+            <a href={GITHUB_URL} target="_blank" rel="noopener" class="text-link">More projects on GitHub →</a>
+        </p>
     </div>
 </section>

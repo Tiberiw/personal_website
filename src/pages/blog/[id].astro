@@ -1,12 +1,13 @@
 ---
-import { getCollection, render } from "astro:content";
+import { render } from "astro:content";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import TagPill from "../../components/TagPill.astro";
 import { formatDate } from "../../scripts/format-date";
 import { readingTime } from "../../scripts/reading-time";
+import { getPublishedPosts } from "../../lib/posts";
 
 export async function getStaticPaths() {
-    const posts = await getCollection("blog", ({ data }) => !data.draft);
+    const posts = await getPublishedPosts();
     return posts.map((post) => ({ params: { id: post.id }, props: { post } }));
 }
 
@@ -14,9 +15,19 @@ const { post } = Astro.props;
 const { Content } = await render(post);
 
 const minutes = readingTime(post.body ?? "");
+
+const article = {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    headline: post.data.title,
+    description: post.data.description,
+    datePublished: post.data.pubDate.toISOString(),
+    url: new URL(`/blog/${post.id}`, Astro.site).href,
+    author: { "@type": "Person", name: "Tiberiu Amarie", url: Astro.site?.href },
+};
 ---
 
-<BaseLayout title={`${post.data.title} · Tiberiu Amarie`}>
+<BaseLayout title={`${post.data.title} · Tiberiu Amarie`} description={post.data.description} ogType="article" jsonLd={article}>
     <article class="section post">
         <div class="post-inner">
             <a href="/blog" class="post-back">← All posts</a>

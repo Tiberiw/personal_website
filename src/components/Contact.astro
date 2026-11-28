@@ -1,20 +1,23 @@
 ---
 import CalendlyButton from "./CalendlyButton.astro";
+import EmailReveal from "./EmailReveal.astro";
+import SocialLinks from "./SocialLinks.astro";
 ---
 
 <section id="contact" class="section scroll-anchor">
 	<div class="section-inner">
 		<div class="section-header">
-			<h2 class="heading-lg">
-				Let's Build Something Great
-			</h2>
+			<h2 class="heading-lg">Let's connect</h2>
 			<p class="subtitle">
-				Have a project in mind? Let's hop on a quick call and talk through it.
+				I build AI products that start with what users actually need. If your team works that way, I'd be glad to talk.
 			</p>
 		</div>
 
 		<div class="contact-cta">
-			<CalendlyButton class="btn btn-primary">Book a Call →</CalendlyButton>
+			<EmailReveal>
+				<SocialLinks />
+			</EmailReveal>
+			<CalendlyButton class="small-link">Or book a 20-minute discovery call</CalendlyButton>
 		</div>
 	</div>
 </section>
