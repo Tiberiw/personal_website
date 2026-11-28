@@ -564,7 +564,8 @@ textarea.form-input {
   min-height: calc(100vh - var(--header-height));
   min-height: calc(100svh - var(--header-height));
   display: flex;
-  align-items: center;
+  /* Top-aligned on phones: centered content would move when the email panel opens. */
+  align-items: flex-start;
   justify-content: center;
   padding: 1rem 1rem 1.5rem;
   overflow-x: clip;
@@ -622,21 +623,6 @@ textarea.form-input {
   height: 1rem;
 }
 
-/* In the hero the email panel floats below the icons instead of taking space,
-   because a taller hero would shift its vertically centered content. */
-.hero-info .email-reveal {
-  position: relative;
-}
-
-.hero-info .email-panel {
-  position: absolute;
-  top: 100%;
-  left: 50%;
-  z-index: 1;
-  width: max-content;
-  transform: translateX(-50%);
-}
-
 /* Quiet secondary action, e.g. "Or book a 20-minute discovery call". */
 .small-link {
   font-size: 0.875rem;
@@ -651,11 +637,11 @@ textarea.form-input {
   color: var(--color-text);
 }
 
-/* Shrinks on short phones (down to 7.5rem) so the whole hero fits on one screen;
-   32.5rem is the header, padding, gap and the text above the photo. */
+/* Fixed size on phones: iOS Safari recalculates screen-height units while its toolbars
+   collapse on scroll, so a photo sized from them would resize as the user scrolls. */
 .hero-photo-col {
   position: relative;
-  width: min(100%, 16rem, max(7.5rem, calc(100svh - 32.5rem)));
+  width: min(100%, 12.5rem);
   aspect-ratio: 1;
   flex-shrink: 0;
 }
@@ -727,18 +713,9 @@ textarea.form-input {
   .hero .heading-xl {
     font-size: min(3rem, 11vw);
   }
-}
 
-/* Phones where the photo has shrunk below full size: the chips would cover the face. */
-@media (max-width: 767px) and (max-height: 799px) {
+  /* The phone photo is too small for the chips: they would cover the face. */
   .hero-chips {
-    display: none;
-  }
-}
-
-/* Very short phones (e.g. iPhone SE with browser bars): no room for the photo on the first screen. */
-@media (max-width: 767px) and (max-height: 639px) {
-  .hero-photo-col {
     display: none;
   }
 }
@@ -757,16 +734,23 @@ textarea.form-input {
     text-align: left;
   }
 
+  /* From 768px the email panel floats below the icons instead of taking space, because a
+     taller hero would shift its vertically centered content. On phones it pushes the photo down. */
   .hero-info .email-reveal {
+    position: relative;
     align-items: flex-start;
   }
 
   .hero-info .email-panel {
+    position: absolute;
+    top: 100%;
     left: 0;
-    transform: none;
+    z-index: 1;
+    width: max-content;
   }
 
   .hero {
+    align-items: center;
     padding: 2rem 1rem;
   }
 
