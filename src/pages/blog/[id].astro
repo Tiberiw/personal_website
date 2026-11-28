@@ -27,7 +27,7 @@ const article = {
 };
 ---
 
-<BaseLayout title={`${post.data.title} · Tiberiu Amarie`} description={post.data.description} ogType="article" jsonLd={article}>
+<BaseLayout title={`${post.data.title} · Tiberiu Amarie`} description={post.data.description} ogType="article" publishedTime={post.data.pubDate} jsonLd={article}>
     <article class="section post">
         <div class="post-inner">
             <a href="/blog" class="post-back">← All posts</a>

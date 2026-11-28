@@ -11,6 +11,8 @@ interface Props {
     noindex?: boolean;
     /** Structured data (schema.org) rendered as JSON-LD. */
     jsonLd?: object;
+    /** Publish date of an article, for link previews (LinkedIn reads `article:published_time`). */
+    publishedTime?: Date;
 }
 
 const {
@@ -19,6 +21,7 @@ const {
     ogType = "website",
     noindex = false,
     jsonLd,
+    publishedTime,
 } = Astro.props;
 
 // 1200x630 share image cropped from the portrait. The portrait is transparent, so flatten it on the dark hero color.
@@ -28,6 +31,8 @@ const ogImage = await getImage({
     height: 630,
     fit: "cover",
     format: "jpg",
+    // High quality because LinkedIn and others re-compress the image; starting from quality 80 left it blurry.
+    quality: 95,
     background: "#111827",
 });
 
@@ -42,6 +47,7 @@ const ogImageUrl = new URL(ogImage.src, Astro.site);
 <Font cssVariable="--font-sans" preload />
 <title>{title}</title>
 <meta name="description" content={description} />
+<meta name="author" content="Tiberiu Amarie" />
 {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={pageUrl} />}
 {jsonLd && <script type="application/ld+json" set:html={serializeJsonLd(jsonLd)} />}
 
@@ -49,6 +55,7 @@ const ogImageUrl = new URL(ogImage.src, Astro.site);
 <meta property="og:description" content={description} />
 <meta property="og:type" content={ogType} />
 <meta property="og:url" content={pageUrl} />
+{publishedTime && <meta property="article:published_time" content={publishedTime.toISOString()} />}
 <meta property="og:image" content={ogImageUrl} />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
